@@ -131,7 +131,6 @@ function processModule(store: Store, src: string, filename: string) {
   }).program.body
 
   const idToImportMap = new Map<string, string>()
-  const declaredConst = new Set<string>()
   const importedFiles = new Set<string>()
   const importToIdMap = new Map<string, string>()
 
@@ -296,17 +295,6 @@ function processModule(store: Store, src: string, filename: string) {
           isInDestructureAssignment(parent, parentStack)
         ) {
           insert(id.end!, `: ${binding}`)
-        }
-      } else if (
-        parent &&
-        parent.type === 'ClassDeclaration' &&
-        id === parent.superClass
-      ) {
-        if (!declaredConst.has(id.name)) {
-          declaredConst.add(id.name)
-          // locate the top-most node containing the class declaration
-          const topNode = parentStack[1]
-          insert(topNode.start!, `const ${id.name} = ${binding};\n`)
         }
       } else {
         replace(id.start!, id.end!, binding)
