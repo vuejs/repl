@@ -323,10 +323,11 @@ function processModule(store: Store, src: string, filename: string) {
         if (arg.type === 'StringLiteral' && arg.value.startsWith('./')) {
           hasDynamicImport = true
           replace(node.start!, node.start! + 6, dynamicImportKey)
+          const source = arg.value.replace(/^\.\/+/, 'src/')
           replace(
             arg.start!,
             arg.end!,
-            JSON.stringify(arg.value.replace(/^\.\/+/, 'src/')),
+            JSON.stringify(resolveImport(source) ?? source),
           )
         }
       }
