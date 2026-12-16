@@ -253,14 +253,18 @@ function processModule(store: Store, src: string, filename: string) {
         // export default function foo() {}
         // export default class A {}
         const { name } = node.declaration.id
-        replace(node.start!, node.start! + 15, '')
+        replace(node.start!, node.declaration.start!, '')
         insert(
           src.length,
           `\n${exportKey}(${moduleKey}, "default", () => ${name})`,
         )
       } else {
         // anonymous default exports
-        replace(node.start!, node.start! + 14, `${moduleKey}.default =`)
+        // Babel excludes surrounding parentheses from the expression range.
+        const { extra, start } = node.declaration
+        const offset =
+          typeof extra?.parenStart === 'number' ? extra.parenStart : start!
+        replace(node.start!, offset, `${moduleKey}.default = `)
       }
     }
 
