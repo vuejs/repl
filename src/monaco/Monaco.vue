@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import * as monaco from 'monaco-editor-core'
 import { initMonaco } from './env'
-import { getOrCreateModel } from './utils'
+import { getOrCreateModel, registerVueCommentShortcut } from './utils'
 import { type EditorMode, injectKeyProps } from '../types'
 import { registerHighlighter } from './highlight'
 
@@ -114,6 +114,8 @@ onMounted(() => {
   )
 
   if (!props.readonly) {
+    registerVueCommentShortcut(editorInstance, store.value)
+
     watch(
       () => props.filename,
       (_, oldFilename) => {
